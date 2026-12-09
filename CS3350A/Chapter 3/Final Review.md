@@ -1,5 +1,12 @@
 ## Table of Contents
 
+- [[CS3350A/Chapter 3/Final Review#MIPS| MIPS]]
+	- [[CS3350A/Chapter 3/Final Review#Translating C to MIPS| Translating C to MIPS]]
+	- [[CS3350A/Chapter 3/Final Review#Tracing MIPS code| Tracing MIPS code]]
+	- [[CS3350A/Chapter 3/Final Review#Procedures and the stack| Procedures and the stack]]
+	- [[CS3350A/Chapter 3/Final Review#Atomic swap with `ll` and `sc`| Atomic swap with `ll` and `sc`]]
+- [[CS3350A/Chapter 3/Final Review#Single-Cycle Datapath| Single-Cycle Datapath]]
+
 ## MIPS
 ---
 ### Translating C to MIPS
@@ -199,3 +206,132 @@ What does the first `sc` put in `$t0`? How many times does `ll` run? What are `$
 
 ## Single-Cycle Datapath
 ---
+### Tracing the datapath
+#### Question 1
+
+>[!Note] Image of datapath with numbered wires on site
+
+For `and $t2, $s2, $s1`, list the numbers of all wires that are used and carry a meaningful value. Assume data memory passes wire 13 through to wire 14 when it is not accessed (pass-through).
+
+**A:** 
+- **Wires:** 1, 2, 3, 4, 6, 7, 8, 10, 11, 13, 14
+	- Every instruction uses 1, 2, 3, 4
+	- 6, 7, 8 go through from instruction memory. 
+	- 10, 11 go to the ALU to do the bitwise AND 
+	- 13 to data memory
+	- 14 to write the result back into register `$t2`
+
+#### Question 2
+Consider the datapath with control signals from the cheat sheet. Give the value of every control signal (there are 8 control signals) during the execution of the instruction below. Use x for a “don’t care” value (any value is accepted there). Values are the semantic meaning of each control signal (e.g. `ALUCtr = add`).
+
+**A:** 
+
+| Signal   | `lw $t1, 8($s0)` |
+| -------- | ---------------- |
+| nPC_sel  | +4               |
+| RegDst   | rt               |
+| RegWr    | write            |
+| ExtOp    | signed           |
+| ALUSrc   | imm              |
+| MemWr    | no-write         |
+| MemToReg | Mem              |
+| ALUCtr   | add              |
+
+#### Question 3
+Consider the datapath with control signals from the cheat sheet. Give the value of every control signal (there are 8 control signals) during the execution of the instruction below. Use x for a “don’t care” value (any value is accepted there). Values are the semantic meaning of each control signal (e.g. `ALUCtr = add`).
+
+**A:**
+
+| Signal   | `beq $t0, $t1, loop` |
+| -------- | -------------------- |
+| nPC_sel  | branch               |
+| RegDst   | x                    |
+| RegWr    | no-write             |
+| ExtOp    | x                    |
+| ALUSrc   | busB                 |
+| MemWr    | no-write             |
+| MemToReg | x                    |
+| ALUCtr   | Equal                |
+
+---
+### Single vs multi-cycle clock
+#### Question 1
+A 4-stage datapath (no memory stage) has these stage times and instruction types:
+
+| Instr. | IF     | ID    | EX     | WB     |
+| ------ | ------ | ----- | ------ | ------ |
+| R-type | 150 ps | 50 ps | 100 ps | 150 ps |
+| Branch | 150 ps | 50 ps | 100 ps | —      |
+| Jump   | 150 ps | 50 ps | —      | —      |
+
+What is the minimum clock cycle with single-cycle clocking, and with multi-cycle clocking?
+
+**A:** Recall single-cycle = slowest instruction, multi-cycle = slowest stage
+- **Single-cycle:** 450ps (R-type)
+- **Multi-cycle:** 150ps (instruction decode)
+
+#### Question 2
+A 5-stage datapath's stages take:
+
+|IF|ID|EX|MEM|WB|
+|---|---|---|---|---|
+|200 ps|250 ps|250 ps|300 ps|50 ps|
+
+A load uses all five stages, so it is the slowest instruction. What is the minimum clock cycle with single-cycle clocking, and with multi-cycle clocking?
+
+Now suppose you want to make the **multi-cycle clock as short as possible**, and you may split one stage into two stages that each take half its time. Which stage should you split, and what is the minimum multi-cycle clock cycle after the split?
+
+**A:**
+- **Single-cycle clock:** $200 + 250  +250 + 300 + 50 = 1050ps$
+- **Multi-cycle clock:** 300ps
+- **Stage to split:** MEM
+- **Multi-cycle clock after the split:** 250
+
+#### Question 3
+A 4-stage datapath (no memory stage) has these stage times and instruction types:
+
+| Instr. | IF    | ID     | EX     | WB     |
+| ------ | ----- | ------ | ------ | ------ |
+| R-type | 50 ps | 150 ps | 100 ps | 150 ps |
+| Branch | 50 ps | 150 ps | 100 ps | —      |
+| Jump   | 50 ps | 150 ps | —      | —      |
+
+What is the minimum clock cycle with single-cycle clocking, and with multi-cycle clocking?
+
+**A:**
+- **Single-cycle:** 450
+- **Multi-cycle:** 150
+
+---
+### CPU control
+#### Question 1
+Consider the datapath with control signals from the cheat sheet. Give the value of every control signal (there are 8 control signals) during the execution of the instruction below. Use x for a “don’t care” value (any value is accepted there). Values are the semantic meaning of each control signal (e.g. `ALUCtr = add`).
+
+**A:**
+
+| Signal   | `or $s0, $s1, $t0` |
+| -------- | ------------------ |
+| nPC_sel  | +4                 |
+| RegDst   | rt                 |
+| RegWr    | write              |
+| ExtOp    | zero               |
+| ALUSrc   | rt                 |
+| MemWr    | no-write           |
+| MemToReg | ALU                |
+| ALUCtr   | or                 |
+
+#### Question 2
+Consider the datapath with control signals from the cheat sheet. Give the value of every control signal (there are 8 control signals) during the execution of the instruction below. Use x for a “don’t care” value (any value is accepted there). Values are the semantic meaning of each control signal (e.g. `ALUCtr = add`).
+
+**A:**
+
+| Signal   | `addi $t0, $t1, -12` |
+| -------- | -------------------- |
+| nPC_sel  | +4                   |
+| RegDst   | rt                   |
+| RegWr    | write                |
+| ExtOp    | signed               |
+| ALUSrc   | imm                  |
+| MemWr    | no-write             |
+| MemToReg | ALU                  |
+| ALUCtr   | add                  |
