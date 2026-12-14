@@ -1,3 +1,4 @@
+**Practice based off of**: https://maestrood.github.io/teaching/3350/practice/?t=cpu&p=compare
 ## Table of Contents
 
 - [[CS3350A/Chapter 3/Final Review#MIPS| MIPS]]

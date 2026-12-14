@@ -1,3 +1,4 @@
+**Practice based off of**: https://maestrood.github.io/teaching/3350/practice/?t=cpu&p=compare
 ## Table of Contents
 
 - [[CS3350A/Chapter 2/Final Review#Everything is a number| Everything is a number]]
